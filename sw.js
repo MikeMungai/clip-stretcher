@@ -1,6 +1,6 @@
 // Keeps a copy of the app so it opens without internet. Fresh files win when online.
-const CACHE = "clip-stretcher";
-const FILES = ["./", "index.html", "app.js", "effect.js", "vendor/mediabunny.min.mjs",
+const CACHE = "clip-stretcher-2";
+const FILES = ["./", "index.html", "app.js", "effect.js", "motion.js", "slow.js", "sound.js", "style.css", "vendor/mediabunny.min.mjs",
                "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

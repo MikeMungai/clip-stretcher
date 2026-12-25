@@ -3,6 +3,7 @@ import {
   VideoSampleSink, QUALITY_HIGH, getFirstEncodableVideoCodec,
 } from "./vendor/mediabunny.min.mjs";
 import { createEffect } from "./effect.js";
+import { slowDown } from "./slow.js";
 
 const $ = (id) => document.getElementById(id);
 const SLIDERS = ["blur", "clear", "haze", "dark"];
@@ -13,6 +14,7 @@ let conversion = null;
 let busy = false;
 let stopped = false;
 
+const choice = (name) => document.querySelector(`input[name=${name}]:checked`).value;
 const status = (text) => { $("status").textContent = text; };
 
 function settings() {
@@ -23,6 +25,10 @@ function settings() {
     width: Math.floor(Number(width) / 2) * 2,       // video needs even numbers
     height: Math.floor(Number(height) / 2) * 2,
     shape: Number($("shape").value),
+    speed: Number(choice("speed")),
+    smoothing: $("smoothing").value,
+    fps: Number($("fps").value),
+    sound: $("sound").value,
   };
   if (!(s.width >= 64 && s.height >= 64 && s.width <= 3840 && s.height <= 3840)) {
     throw new Error("Width and height must be between 64 and 3840.");
@@ -87,6 +93,21 @@ async function convert(file, s) {
                                                  { width: s.width, height: s.height });
   if (!codec) throw new Error("this browser cannot save video at that size");
   const input = openInput(file);
+  const name = file.name.replace(/\.[^.]*$/, "") +
+    (s.speed < 1 ? "_stretched_slow.mp4" : "_stretched.mp4");
+  if (s.speed < 1) {
+    try {
+      const buffer = await slowDown({
+        input, effect, codec, toCanvas, settings: s,
+        speed: s.speed, smoothing: s.smoothing, fps: s.fps, sound: s.sound,
+        onProgress: (p) => { $("bar").value = p; },
+        isStopped: () => stopped,
+      });
+      return new File([buffer], name, { type: "video/mp4" });
+    } finally {
+      input.dispose();
+    }
+  }
   const target = new BufferTarget();
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target });
   const scratch = document.createElement("canvas");
@@ -114,7 +135,6 @@ async function convert(file, s) {
     conversion.onProgress = (p) => { $("bar").value = p; };
     if (stopped) throw new Error("stopped");
     await conversion.execute();
-    const name = file.name.replace(/\.[^.]*$/, "") + "_stretched.mp4";
     return new File([target.buffer], name, { type: "video/mp4" });
   } finally {
     conversion = null;
@@ -124,23 +144,29 @@ async function convert(file, s) {
 
 function addResult(video) {
   const item = document.createElement("li");
+  const url = URL.createObjectURL(video);
+  const player = document.createElement("video");
+  Object.assign(player, { src: url, controls: true, playsInline: true, preload: "metadata" });
   const label = document.createElement("span");
   label.textContent = video.name;
-  item.append(label);
+  const actions = document.createElement("div");
+  actions.className = "actions";
   if (navigator.canShare?.({ files: [video] })) {
     const share = document.createElement("button");
     share.textContent = "Save / Share";
     share.onclick = () => navigator.share({ files: [video] }).catch((e) => {
       if (e.name !== "AbortError") status("Sharing failed. Use Download instead.");
     });
-    item.append(share);
+    actions.append(share);
   }
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(video);
+  link.href = url;
   link.download = video.name;
   link.textContent = "Download";
-  item.append(link);
-  $("results").append(item);
+  actions.append(link);
+  item.append(player, label, actions);
+  $("results").prepend(item);
+  $("done").hidden = false;
 }
 
 async function exportAll() {
@@ -182,20 +208,45 @@ async function exportAll() {
   showPreview();
 }
 
-$("files").onchange = () => {
-  files = [...$("files").files];
+const LOOKS = {
+  off: [0, 55, 0, 0], soft: [8, 55, 20, 25], dreamy: [14, 40, 55, 10], cinema: [6, 50, 5, 60],
+};
+
+function refresh() {
+  $("custom").hidden = $("size").value !== "custom";
+  for (const id of SLIDERS) $(`${id}-value`).textContent = $(id).value;
+  $("slow-options").hidden = choice("speed") === "1";
+  if (!busy) showPreview();
+}
+
+function pickFiles(list) {
+  if (busy) return;
+  const videos = [...list].filter((f) => f.type.startsWith("video/") || /\.(mkv|mov|mp4|webm|m4v)$/i.test(f.name));
+  if (!videos.length) return status("Those are not video files.");
+  files = videos;
   $("which").replaceChildren(...files.map((f) => new Option(f.name)));
   $("which").hidden = files.length < 2;
-  $("export").disabled = !files.length;
+  $("drop-text").textContent = files.length === 1 ? files[0].name : `${files.length} clips picked`;
+  $("export").disabled = false;
   loadPreview();
-};
-$("which").onchange = loadPreview;
-for (const id of [...SLIDERS, "size", "shape", "width", "height"]) {
-  $(id).addEventListener("input", () => {
-    $("custom").hidden = $("size").value !== "custom";
-    if ($(`${id}-value`)) $(`${id}-value`).textContent = $(id).value;
-    if (!busy) showPreview();
+}
+
+$("files").onchange = () => pickFiles($("files").files);
+for (const type of ["dragover", "drop"]) {
+  window.addEventListener(type, (e) => {
+    e.preventDefault();
+    if (type === "drop") pickFiles(e.dataTransfer.files);
   });
+}
+$("which").onchange = loadPreview;
+for (const el of document.querySelectorAll("main input:not(#files), main select:not(#which)")) {
+  el.addEventListener("input", refresh);
+}
+for (const button of document.querySelectorAll("[data-look]")) {
+  button.onclick = () => {
+    LOOKS[button.dataset.look].forEach((v, i) => { $(SLIDERS[i]).value = v; });
+    refresh();
+  };
 }
 $("export").onclick = exportAll;
 $("stop").onclick = () => { stopped = true; conversion?.cancel(); };

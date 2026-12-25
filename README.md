@@ -1,6 +1,6 @@
 # Clip Stretcher
 
-Stretches video clips and adds a soft, hazy edge. Runs in the browser on iPhone, iPad, Mac and PC.
+Stretches video clips, adds a soft, hazy edge, and makes smooth slow motion. Runs in the browser on iPhone, iPad, Mac and PC.
 Videos are processed on the device and are not uploaded anywhere.
 
 ## Put it online with GitHub Pages
