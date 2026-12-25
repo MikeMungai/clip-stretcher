@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14141a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Clip Stretcher</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+  :root { color-scheme: dark; font: 16px/1.4 system-ui, sans-serif; }
+  body { margin: 0 auto; max-width: 42rem; padding: 1rem; background: #14141a; color: #eee; }
+  h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+  canvas { display: block; max-width: 100%; max-height: 60vh; margin: .75rem auto; }
+  label { display: grid; grid-template-columns: 9rem 1fr 2.5rem; gap: .5rem; align-items: center; min-height: 2.75rem; }
+  select, input, button { font: inherit; min-width: 0; }
+  select, input[type=number] { grid-column: 2 / 4; padding: .35rem; }
+  button { padding: .6rem 1.1rem; border: 0; border-radius: .5rem; background: #6c5ce7; color: #fff; }
+  button:disabled { opacity: .4; }
+  progress { width: 100%; }
+  #status { white-space: pre-line; }
+  li { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: .5rem 0; word-break: break-all; }
+  a { color: #a99cff; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Clip Stretcher</h1>
+<input type="file" id="files" accept="video/*,.mkv" multiple>
+<select id="which" hidden aria-label="Clip to preview"></select>
+<canvas id="preview" hidden></canvas>
+
+<label>Stretch to
+  <select id="size">
+    <option value="1920x1080">1920 x 1080</option>
+    <option value="2560x1440">2560 x 1440</option>
+    <option value="1280x720">1280 x 720</option>
+    <option value="3840x2160">3840 x 2160</option>
+    <option value="1080x1920">1080 x 1920 (tall)</option>
+    <option value="custom">Custom</option>
+  </select>
+</label>
+<div id="custom" hidden>
+  <label>Width <input type="number" id="width" value="1920" inputmode="numeric"></label>
+  <label>Height <input type="number" id="height" value="1080" inputmode="numeric"></label>
+</div>
+<label>Crop middle first
+  <select id="shape">
+    <option value="1.3333333">4:3</option>
+    <option value="1.25">5:4</option>
+    <option value="1.6">16:10</option>
+    <option value="0">Don't crop</option>
+  </select>
+</label>
+<label>Edge blur <input type="range" id="blur" min="0" max="30" value="8"><output id="blur-value">8</output></label>
+<label>Sharp centre size <input type="range" id="clear" min="0" max="100" value="55"><output id="clear-value">55</output></label>
+<label>Haze <input type="range" id="haze" min="0" max="100" value="20"><output id="haze-value">20</output></label>
+<label>Dark vignette <input type="range" id="dark" min="0" max="100" value="25"><output id="dark-value">25</output></label>
+
+<p><button id="export" disabled>Export all</button> <button id="stop" hidden>Stop</button></p>
+<progress id="bar" max="1" value="0" hidden></progress>
+<p id="status">Pick one or more clips to begin. They stay on this device.</p>
+<ul id="results"></ul>
+<script type="module" src="app.js"></script>
+</body>
+</html>
