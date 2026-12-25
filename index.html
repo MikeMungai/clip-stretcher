@@ -49,19 +49,19 @@
         <option value="1280x720">1280 x 720</option>
         <option value="3840x2160">3840 x 2160</option>
         <option value="1080x1920">1080 x 1920 (tall)</option>
-        <option value="custom">Custom</option>
+        <option value="custom" selected>Custom</option>
       </select>
     </label>
-    <div id="custom" hidden>
+    <div id="custom">
       <label class="row">Width <input type="number" id="width" value="1920" inputmode="numeric"></label>
-      <label class="row">Height <input type="number" id="height" value="1080" inputmode="numeric"></label>
+      <label class="row">Height <input type="number" id="height" value="1520" inputmode="numeric"></label>
     </div>
     <label class="row">Crop middle first
       <select id="shape">
         <option value="1.3333333">4:3</option>
         <option value="1.25">5:4</option>
         <option value="1.6">16:10</option>
-        <option value="0">Don't crop</option>
+        <option value="0" selected>Don't crop</option>
       </select>
     </label>
   </section>
@@ -76,20 +76,20 @@
     <label class="row">Edge blur <input type="range" id="blur" min="0" max="30" value="8"><output id="blur-value">8</output></label>
     <label class="row">Sharp centre <input type="range" id="clear" min="0" max="100" value="55"><output id="clear-value">55</output></label>
     <label class="row">Haze <input type="range" id="haze" min="0" max="100" value="20"><output id="haze-value">20</output></label>
-    <label class="row">Dark vignette <input type="range" id="dark" min="0" max="100" value="25"><output id="dark-value">25</output></label>
+    <label class="row">Dark vignette <input type="range" id="dark" min="0" max="100" value="9"><output id="dark-value">9</output></label>
   </section>
   <section class="card">
     <h2>Slow motion</h2>
     <div class="pills">
-      <label><input type="radio" name="speed" value="1" checked><span>Normal</span></label>
-      <label><input type="radio" name="speed" value="0.5"><span>½ speed</span></label>
-      <label><input type="radio" name="speed" value="0.25"><span>¼ speed</span></label>
-      <label><input type="radio" name="speed" value="0.125"><span>⅛ speed</span></label>
+      <label><input type="radio" name="speed" value="1"><span>Normal</span></label>
+      <label><input type="radio" name="speed" value="0.5" checked><span>½×</span></label>
+      <label><input type="radio" name="speed" value="0.25"><span>¼×</span></label>
+      <label><input type="radio" name="speed" value="0.125"><span>⅛×</span></label>
     </div>
-    <div id="slow-options" hidden>
+    <div id="slow-options">
       <label class="row">Smoothing
         <select id="smoothing">
-          <option value="motion">Motion (smoothest, slower to export)</option>
+          <option value="motion">Motion (best)</option>
           <option value="blend">Blend (soft fade)</option>
           <option value="off">Off (repeat frames)</option>
         </select>
@@ -103,12 +103,12 @@
       </label>
       <label class="row">Sound
         <select id="sound">
-          <option value="pitch">Slowed, same pitch</option>
-          <option value="deep">Slowed and deeper</option>
+          <option value="pitch">Same pitch</option>
+          <option value="deep">Deeper</option>
           <option value="mute">Mute</option>
         </select>
       </label>
-      <p class="note">Motion smoothing can warp around fast or overlapping things. Try ½ speed first. The preview shows the look, not the slow motion.</p>
+      <p class="note">Motion smoothing can warp around fast or overlapping things. Try ½× first. The preview shows the look, not the slow motion.</p>
     </div>
   </section>
 </div>
